@@ -1,4 +1,4 @@
-import csv, io, ipaddress, json, os, re, secrets, sqlite3, time, hashlib, zipfile, threading
+import csv, io, ipaddress, json, os, re, secrets, sqlite3, time, hashlib, zipfile, threading, unicodedata
 from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -6,6 +6,7 @@ from flask import Flask, request, jsonify, send_from_directory, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.middleware.proxy_fix import ProxyFix
 from openpyxl import load_workbook
+import phonenumbers
 
 ROOT = Path(__file__).resolve().parent
 SEED = json.loads((ROOT / "data/qa-data.json").read_text(encoding="utf-8"))
@@ -14,7 +15,8 @@ BUG_FIELDS = ("summary","cases","environment","preconditions","steps","expected"
 STATUS = {"Pass","Fail","Blocked","Not Run"}
 SEVERITY = {"Critical","Major","Minor","Trivial","N/A","Medium","High","Low"}
 PRIORITY = {"P0","P1","P2","P3","P4","N/A"}
-EMAIL = re.compile(r"^[^@\s]{1,100}@[^@\s.]+(?:\.[^@\s.]+)+$")
+EMAIL_LOCAL = re.compile(r"[A-Za-z0-9!#$%&'*+\-/=?^_`{|}~.]{1,64}")
+EMAIL_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9_-]{0,39}$")
 SESSION_SECONDS = 8 * 3600
 MAX_IMPORT_ROWS = 500
@@ -30,6 +32,41 @@ def clean(v, label, maxlen=12000, required=False):
     if len(v)>maxlen: raise Invalid(f"{label} is too long (maximum {maxlen} characters).")
     if required and not v: raise Invalid(f"{label} is required.")
     return v
+
+def viewer_details(data):
+    raw_name=data.get("name")
+    if not isinstance(raw_name,str): raise Invalid("Enter a valid full name.")
+    name=unicodedata.normalize("NFC",clean(raw_name,"Full name",80,True))
+    if any(ch.isspace() and unicodedata.category(ch)!="Zs" for ch in name): raise Invalid("Enter a valid full name.")
+    name=" ".join(name.split())
+    for word in name.split(" "):
+        parts=re.split(r"[-'’‐‑.·]",word[:-1] if word.endswith(".") else word)
+        if not all(part and unicodedata.category(part[0]).startswith("L") and all(unicodedata.category(ch)[0] in ("L","M") for ch in part) for part in parts):
+            raise Invalid("Enter a valid full name using letters, spaces, apostrophes or hyphens.")
+    raw_email=data.get("email")
+    if not isinstance(raw_email,str): raise Invalid("Enter a valid email address.")
+    email=clean(raw_email,"Email",160,True)
+    try:
+        local_part,domain=email.split("@")
+        domain=domain.encode("idna").decode("ascii").lower()
+    except (ValueError,UnicodeError): raise Invalid("Enter a valid email address.")
+    if not EMAIL_LOCAL.fullmatch(local_part) or local_part.startswith(".") or local_part.endswith(".") or ".." in local_part or "." not in domain or not all(EMAIL_LABEL.fullmatch(label) for label in domain.split(".")) or len(local_part+"@"+domain)>160:
+        raise Invalid("Enter a valid email address.")
+    email=local_part+"@"+domain
+    region=data.get("phoneRegion","IN")
+    if not isinstance(region,str) or region not in phonenumbers.SUPPORTED_REGIONS: raise Invalid("Choose a valid country or territory.")
+    raw_mobile=data.get("mobile","")
+    if not isinstance(raw_mobile,str): raise Invalid("Enter a valid phone number or leave it blank.")
+    mobile=clean(raw_mobile,"Phone",32)
+    if mobile:
+        if not re.fullmatch(r"\+?[0-9 ()-]+",mobile): raise Invalid("Enter a valid phone number or leave it blank.")
+        try: parsed_phone=phonenumbers.parse(mobile,region)
+        except phonenumbers.NumberParseException: raise Invalid("Enter a valid phone number for the selected country or territory.")
+        if parsed_phone.extension or not phonenumbers.is_possible_number(parsed_phone) or not phonenumbers.is_valid_number_for_region(parsed_phone,region):
+            raise Invalid("Enter a valid phone number for the selected country or territory.")
+        mobile=phonenumbers.format_number(parsed_phone,phonenumbers.PhoneNumberFormat.E164)
+    if data.get("noticeAccepted")!="yes": raise Invalid("Please acknowledge the viewer privacy notice before continuing.")
+    return name,email,mobile
 
 def case_from(payload):
     if not isinstance(payload,dict): raise Invalid("Invalid test case.")
@@ -130,6 +167,8 @@ def create_app():
     with db(True) as conn:
         sql(conn,"CREATE TABLE IF NOT EXISTS qa_workspace(id integer PRIMARY KEY, payload text NOT NULL)")
         sql(conn,"CREATE TABLE IF NOT EXISTS qa_session(token text PRIMARY KEY, role text NOT NULL, name text NOT NULL, expires bigint NOT NULL)")
+        sql(conn,"CREATE TABLE IF NOT EXISTS qa_viewer_visit(id text PRIMARY KEY, name text NOT NULL, email text NOT NULL, phone text NOT NULL, created_at bigint NOT NULL)")
+        sql(conn,"CREATE INDEX IF NOT EXISTS qa_viewer_visit_recent ON qa_viewer_visit(created_at DESC,id DESC)")
         sql(conn,"INSERT INTO qa_workspace(id,payload) VALUES(1,?) ON CONFLICT(id) DO NOTHING",(json.dumps(initial_state(),ensure_ascii=False),))
         sql(conn,"DELETE FROM qa_session WHERE expires < ?",(int(time.time()),))
 
@@ -146,12 +185,14 @@ def create_app():
         with db() as conn:
             row=sql(conn,"SELECT role,name,expires FROM qa_session WHERE token=?",(digest(token),)).fetchone()
         return {"role":row[0],"name":row[1]} if row and row[2]>int(time.time()) else None
-    def issue(role,name):
+    def issue(role,name,visitor=None):
         token=secrets.token_urlsafe(32); old=request.cookies.get("qa_session","")
         with db(True) as conn:
             sql(conn,"DELETE FROM qa_session WHERE expires < ?",(int(time.time()),))
             if old and len(old)<=128: sql(conn,"DELETE FROM qa_session WHERE token=?",(digest(old),))
             sql(conn,"INSERT INTO qa_session(token,role,name,expires) VALUES(?,?,?,?)",(digest(token),role,name,int(time.time())+SESSION_SECONDS))
+            if visitor is not None:
+                sql(conn,"INSERT INTO qa_viewer_visit(id,name,email,phone,created_at) VALUES(?,?,?,?,?)",(secrets.token_hex(16),name,visitor[0],visitor[1],int(time.time()*1000)))
         r=make_response(jsonify(role=role,name=name));r.set_cookie("qa_session",token,max_age=SESSION_SECONDS,httponly=True,secure=not local,samesite="Strict",path="/")
         return r
     def need_admin():
@@ -234,12 +275,19 @@ def create_app():
     def viewer_login():
         if limited("viewer:"+str(request.remote_addr),30):
             return jsonify(error="Too many attempts. Try again later."),429
-        data=payload(); name=clean(data.get("name"),"Name",80,True); email=clean(data.get("email"),"Email",160,True); mobile=clean(data.get("mobile"),"Mobile",25)
-        if not any(ch.isalpha() for ch in name) or any(ch.isdigit() for ch in name): raise Invalid("Enter a valid name.")
-        if not EMAIL.fullmatch(email): raise Invalid("Enter a valid email address.")
-        if mobile and not re.fullmatch(r"[6-9][0-9]{9}",mobile): raise Invalid("Enter a valid 10-digit Indian mobile number or leave it blank.")
-        # Email and phone are validated, not used as identity proof or retained.
-        return issue("Viewer",name)
+        name,email,mobile=viewer_details(payload())
+        return issue("Viewer",name,(email,mobile))
+    @app.get("/api/viewer-visits")
+    def viewer_visits():
+        if (d:=need_admin()):return d
+        try:
+            offset=int(request.args.get("offset","0")); limit=int(request.args.get("limit","50"))
+        except (TypeError,ValueError): raise Invalid("Invalid pagination.")
+        if offset<0 or offset>2147483647 or not 1<=limit<=100: raise Invalid("Invalid pagination.")
+        with db() as c:
+            total=sql(c,"SELECT COUNT(*) FROM qa_viewer_visit").fetchone()[0]
+            rows=sql(c,"SELECT name,email,phone,created_at FROM qa_viewer_visit ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?",(limit,offset)).fetchall()
+        return jsonify(total=total,offset=offset,limit=limit,visits=[{"name":r[0],"email":r[1],"phone":r[2],"createdAt":r[3]} for r in rows])
     @app.post("/api/logout")
     def logout():
         token=request.cookies.get("qa_session","")

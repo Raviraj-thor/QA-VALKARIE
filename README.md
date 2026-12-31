@@ -8,7 +8,7 @@ The original [GitHub Pages entry](https://raviraj-thor.github.io/QA-VALKARIE/) r
 
 ## Workbench capabilities
 
-- Separate Admin sign in and Viewer entry; Viewer requires name and valid-format email, with optional mobile. Viewer email and mobile are validated but not retained.
+- Separate Admin sign in and Viewer entry; Viewer requires name and valid-format email, with optional international phone. The pre-entry privacy notice must be acknowledged. Admin can review the private Viewer visits log (name, email, optional validated phone, and successful-login time). Viewer cannot access that log; format validation does not verify email ownership.
 - Admin creates, edits and deletes test cases and defect reports, and imports test cases. Failed cases create a linked defect atomically without duplicates on subsequent saves.
 - Viewer can browse, search, filter, export and open all QA record fields; writes are refused on the server and the forms explain the access restriction.
 - XLSX and UTF-8 CSV imports (up to 5 MB and 500 test cases), including workbooks with header rows below a title and multiple test-case sheets. Invalid rows reject the whole batch. Imported rows receive separate workspace IDs.

@@ -4,14 +4,258 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Valkarei CRM QA portfolio workbench: test cases, defect reports, regression evidence and data integrity.">
 <title>QA VALKARIE | Valkarei CRM QA Workbench</title>
-<link rel="stylesheet" href="styles.css?v=password-eye-1">
+<link rel="stylesheet" href="styles.css?v=viewer-visits-1">
 </head>
 <body><section id="authGate" class="auth-gate"><div class="auth-card">
 <div class="auth-brand"><span class="brand-icon">QV</span><div>QA VALKARIE<small>QUALITY WORKBENCH</small></div></div>
 <div id="chooseRole"><h1>Welcome to QA VALKARIE</h1><p>Choose how you want to access the CRM QA workspace.</p>
 <div class="role-grid"><button type="button" class="role-card" data-login="Admin"><b>Admin →</b><small>Manage test cases, defects and imports.</small></button><button type="button" class="role-card" data-login="Viewer"><b>Viewer →</b><small>Browse the portfolio in read-only mode.</small></button></div></div>
 <form id="adminLogin" class="auth-form hidden"><h1>Admin sign in</h1><label>Admin email<input name="email" autocomplete="username" maxlength="150" required placeholder="Admin email"></label><div class="password-field"><label for="adminPassword">Password</label><div class="password-row"><input id="adminPassword" name="password" type="password" autocomplete="current-password" required maxlength="256"><button type="button" id="togglePassword" class="password-toggle" aria-label="Show password" aria-controls="adminPassword"><svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button></div></div><button class="btn primary" type="submit">Sign in as Admin</button></form>
-<form id="viewerLogin" class="auth-form hidden"><h1>Viewer access</h1><label>Full name<input name="name" autocomplete="name" required maxlength="80"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Mobile number (optional)<input name="mobile" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Indian mobile"></label><p class="muted">Email format is validated, not identity verified. Email and mobile are not retained.</p><button class="btn primary" type="submit">Continue as Viewer</button></form>
+<form id="viewerLogin" class="auth-form hidden"><h1>Viewer access</h1><label>Full name <span class="required-mark" aria-hidden="true">*</span><input name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></label><label>Email address <span class="required-mark" aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="you@example.com"></label><div class="viewer-phone"><label for="phoneRegion">Country / calling code</label><select id="phoneRegion" name="phoneRegion" autocomplete="country" aria-describedby="phoneHint"><option value="AF" data-lengths="9">Afghanistan (+93)</option>
+<option value="AX" data-lengths="5, 6, 7, 8, 9, 10, 11, 12">Åland Islands (+358)</option>
+<option value="AL" data-lengths="6, 7, 8, 9">Albania (+355)</option>
+<option value="DZ" data-lengths="8, 9">Algeria (+213)</option>
+<option value="AS" data-lengths="10">American Samoa (+1)</option>
+<option value="AD" data-lengths="6, 8, 9">Andorra (+376)</option>
+<option value="AO" data-lengths="9">Angola (+244)</option>
+<option value="AI" data-lengths="10">Anguilla (+1)</option>
+<option value="AG" data-lengths="10">Antigua &amp; Barbuda (+1)</option>
+<option value="AR" data-lengths="10, 11">Argentina (+54)</option>
+<option value="AM" data-lengths="8">Armenia (+374)</option>
+<option value="AW" data-lengths="7">Aruba (+297)</option>
+<option value="AC" data-lengths="5, 6">Ascension Island (+247)</option>
+<option value="AU" data-lengths="5, 6, 7, 8, 9, 10, 12">Australia (+61)</option>
+<option value="AT" data-lengths="4, 5, 6, 7, 8, 9, 10, 11, 12, 13">Austria (+43)</option>
+<option value="AZ" data-lengths="9">Azerbaijan (+994)</option>
+<option value="BS" data-lengths="10">Bahamas (+1)</option>
+<option value="BH" data-lengths="8">Bahrain (+973)</option>
+<option value="BD" data-lengths="6, 7, 8, 9, 10">Bangladesh (+880)</option>
+<option value="BB" data-lengths="10">Barbados (+1)</option>
+<option value="BY" data-lengths="6, 7, 8, 9, 10, 11">Belarus (+375)</option>
+<option value="BE" data-lengths="8, 9">Belgium (+32)</option>
+<option value="BZ" data-lengths="7, 11">Belize (+501)</option>
+<option value="BJ" data-lengths="8, 10">Benin (+229)</option>
+<option value="BM" data-lengths="10">Bermuda (+1)</option>
+<option value="BT" data-lengths="7, 8">Bhutan (+975)</option>
+<option value="BO" data-lengths="8, 9">Bolivia (+591)</option>
+<option value="BA" data-lengths="8, 9">Bosnia &amp; Herzegovina (+387)</option>
+<option value="BW" data-lengths="7, 8, 10">Botswana (+267)</option>
+<option value="BR" data-lengths="8, 9, 10, 11">Brazil (+55)</option>
+<option value="IO" data-lengths="7">British Indian Ocean Territory (+246)</option>
+<option value="VG" data-lengths="10">British Virgin Islands (+1)</option>
+<option value="BN" data-lengths="7">Brunei (+673)</option>
+<option value="BG" data-lengths="6, 7, 8, 9, 12">Bulgaria (+359)</option>
+<option value="BF" data-lengths="8">Burkina Faso (+226)</option>
+<option value="BI" data-lengths="8">Burundi (+257)</option>
+<option value="KH" data-lengths="8, 9, 10">Cambodia (+855)</option>
+<option value="CM" data-lengths="8, 9">Cameroon (+237)</option>
+<option value="CA" data-lengths="7, 10">Canada (+1)</option>
+<option value="CV" data-lengths="7">Cape Verde (+238)</option>
+<option value="BQ" data-lengths="7">Caribbean Netherlands (+599)</option>
+<option value="KY" data-lengths="10">Cayman Islands (+1)</option>
+<option value="CF" data-lengths="8">Central African Republic (+236)</option>
+<option value="TD" data-lengths="8">Chad (+235)</option>
+<option value="CL" data-lengths="9, 10, 11">Chile (+56)</option>
+<option value="CN" data-lengths="7, 8, 9, 10, 11, 12">China (+86)</option>
+<option value="CX" data-lengths="6, 7, 8, 9, 10, 12">Christmas Island (+61)</option>
+<option value="CC" data-lengths="6, 7, 8, 9, 10, 12">Cocos (Keeling) Islands (+61)</option>
+<option value="CO" data-lengths="8, 10, 11">Colombia (+57)</option>
+<option value="KM" data-lengths="7">Comoros (+269)</option>
+<option value="CG" data-lengths="9">Congo - Brazzaville (+242)</option>
+<option value="CD" data-lengths="7, 8, 9, 10">Congo - Kinshasa (+243)</option>
+<option value="CK" data-lengths="5">Cook Islands (+682)</option>
+<option value="CR" data-lengths="8, 10">Costa Rica (+506)</option>
+<option value="CI" data-lengths="10">Côte d’Ivoire (+225)</option>
+<option value="HR" data-lengths="7, 8, 9">Croatia (+385)</option>
+<option value="CU" data-lengths="6, 7, 8, 10">Cuba (+53)</option>
+<option value="CW" data-lengths="7, 8">Curaçao (+599)</option>
+<option value="CY" data-lengths="8">Cyprus (+357)</option>
+<option value="CZ" data-lengths="9, 10, 11, 12">Czechia (+420)</option>
+<option value="DK" data-lengths="8">Denmark (+45)</option>
+<option value="DJ" data-lengths="8">Djibouti (+253)</option>
+<option value="DM" data-lengths="10">Dominica (+1)</option>
+<option value="DO" data-lengths="10">Dominican Republic (+1)</option>
+<option value="EC" data-lengths="8, 9, 10, 11">Ecuador (+593)</option>
+<option value="EG" data-lengths="8, 9, 10">Egypt (+20)</option>
+<option value="SV" data-lengths="7, 8, 11">El Salvador (+503)</option>
+<option value="GQ" data-lengths="9">Equatorial Guinea (+240)</option>
+<option value="ER" data-lengths="7">Eritrea (+291)</option>
+<option value="EE" data-lengths="7, 8, 10">Estonia (+372)</option>
+<option value="SZ" data-lengths="8, 9">Eswatini (+268)</option>
+<option value="ET" data-lengths="9">Ethiopia (+251)</option>
+<option value="FK" data-lengths="5">Falkland Islands (+500)</option>
+<option value="FO" data-lengths="6">Faroe Islands (+298)</option>
+<option value="FJ" data-lengths="7, 11">Fiji (+679)</option>
+<option value="FI" data-lengths="5, 6, 7, 8, 9, 10, 11, 12">Finland (+358)</option>
+<option value="FR" data-lengths="9">France (+33)</option>
+<option value="GF" data-lengths="9">French Guiana (+594)</option>
+<option value="PF" data-lengths="6, 8, 9">French Polynesia (+689)</option>
+<option value="GA" data-lengths="7, 8">Gabon (+241)</option>
+<option value="GM" data-lengths="7">Gambia (+220)</option>
+<option value="GE" data-lengths="9">Georgia (+995)</option>
+<option value="DE" data-lengths="4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15">Germany (+49)</option>
+<option value="GH" data-lengths="8, 9">Ghana (+233)</option>
+<option value="GI" data-lengths="8">Gibraltar (+350)</option>
+<option value="GR" data-lengths="10, 11, 12">Greece (+30)</option>
+<option value="GL" data-lengths="6">Greenland (+299)</option>
+<option value="GD" data-lengths="10">Grenada (+1)</option>
+<option value="GP" data-lengths="9">Guadeloupe (+590)</option>
+<option value="GU" data-lengths="10">Guam (+1)</option>
+<option value="GT" data-lengths="8, 11">Guatemala (+502)</option>
+<option value="GG" data-lengths="7, 9, 10">Guernsey (+44)</option>
+<option value="GN" data-lengths="8, 9">Guinea (+224)</option>
+<option value="GW" data-lengths="7, 9">Guinea-Bissau (+245)</option>
+<option value="GY" data-lengths="7">Guyana (+592)</option>
+<option value="HT" data-lengths="8">Haiti (+509)</option>
+<option value="HN" data-lengths="8, 11">Honduras (+504)</option>
+<option value="HK" data-lengths="5, 6, 7, 8, 9, 11">Hong Kong SAR China (+852)</option>
+<option value="HU" data-lengths="8, 9">Hungary (+36)</option>
+<option value="IS" data-lengths="7, 9">Iceland (+354)</option>
+<option value="IN" data-lengths="8, 9, 10, 11, 12, 13" selected>India (+91)</option>
+<option value="ID" data-lengths="7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17">Indonesia (+62)</option>
+<option value="IR" data-lengths="4, 5, 6, 7, 10">Iran (+98)</option>
+<option value="IQ" data-lengths="8, 9, 10">Iraq (+964)</option>
+<option value="IE" data-lengths="7, 8, 9, 10">Ireland (+353)</option>
+<option value="IM" data-lengths="10">Isle of Man (+44)</option>
+<option value="IL" data-lengths="7, 8, 9, 10, 11, 12">Israel (+972)</option>
+<option value="IT" data-lengths="6, 7, 8, 9, 10, 11, 12">Italy (+39)</option>
+<option value="JM" data-lengths="10">Jamaica (+1)</option>
+<option value="JP" data-lengths="8, 9, 10, 11, 12, 13, 14, 15, 16, 17">Japan (+81)</option>
+<option value="JE" data-lengths="10">Jersey (+44)</option>
+<option value="JO" data-lengths="8, 9">Jordan (+962)</option>
+<option value="KZ" data-lengths="10, 14">Kazakhstan (+7)</option>
+<option value="KE" data-lengths="7, 8, 9, 10">Kenya (+254)</option>
+<option value="KI" data-lengths="5, 8">Kiribati (+686)</option>
+<option value="XK" data-lengths="8, 9, 10, 11, 12">Kosovo (+383)</option>
+<option value="KW" data-lengths="7, 8">Kuwait (+965)</option>
+<option value="KG" data-lengths="9, 10">Kyrgyzstan (+996)</option>
+<option value="LA" data-lengths="8, 9, 10">Laos (+856)</option>
+<option value="LV" data-lengths="8">Latvia (+371)</option>
+<option value="LB" data-lengths="7, 8">Lebanon (+961)</option>
+<option value="LS" data-lengths="8">Lesotho (+266)</option>
+<option value="LR" data-lengths="7, 8, 9">Liberia (+231)</option>
+<option value="LY" data-lengths="9">Libya (+218)</option>
+<option value="LI" data-lengths="7, 9">Liechtenstein (+423)</option>
+<option value="LT" data-lengths="8">Lithuania (+370)</option>
+<option value="LU" data-lengths="4, 5, 6, 7, 8, 9, 10, 11">Luxembourg (+352)</option>
+<option value="MO" data-lengths="7, 8">Macao SAR China (+853)</option>
+<option value="MG" data-lengths="9">Madagascar (+261)</option>
+<option value="MW" data-lengths="7, 9">Malawi (+265)</option>
+<option value="MY" data-lengths="8, 9, 10">Malaysia (+60)</option>
+<option value="MV" data-lengths="7, 10">Maldives (+960)</option>
+<option value="ML" data-lengths="8">Mali (+223)</option>
+<option value="MT" data-lengths="8">Malta (+356)</option>
+<option value="MH" data-lengths="7">Marshall Islands (+692)</option>
+<option value="MQ" data-lengths="9">Martinique (+596)</option>
+<option value="MR" data-lengths="8">Mauritania (+222)</option>
+<option value="MU" data-lengths="7, 8, 10">Mauritius (+230)</option>
+<option value="YT" data-lengths="9">Mayotte (+262)</option>
+<option value="MX" data-lengths="10">Mexico (+52)</option>
+<option value="FM" data-lengths="7">Micronesia (+691)</option>
+<option value="MD" data-lengths="8">Moldova (+373)</option>
+<option value="MC" data-lengths="8, 9">Monaco (+377)</option>
+<option value="MN" data-lengths="8, 9, 10">Mongolia (+976)</option>
+<option value="ME" data-lengths="8, 9">Montenegro (+382)</option>
+<option value="MS" data-lengths="10">Montserrat (+1)</option>
+<option value="MA" data-lengths="9">Morocco (+212)</option>
+<option value="MZ" data-lengths="8, 9">Mozambique (+258)</option>
+<option value="MM" data-lengths="6, 7, 8, 9, 10">Myanmar (Burma) (+95)</option>
+<option value="NA" data-lengths="8, 9">Namibia (+264)</option>
+<option value="NR" data-lengths="7">Nauru (+674)</option>
+<option value="NP" data-lengths="8, 10, 11">Nepal (+977)</option>
+<option value="NL" data-lengths="5, 6, 7, 8, 9, 10, 11">Netherlands (+31)</option>
+<option value="NC" data-lengths="6">New Caledonia (+687)</option>
+<option value="NZ" data-lengths="5, 6, 7, 8, 9, 10">New Zealand (+64)</option>
+<option value="NI" data-lengths="8">Nicaragua (+505)</option>
+<option value="NE" data-lengths="8">Niger (+227)</option>
+<option value="NG" data-lengths="10, 11, 12, 13, 14">Nigeria (+234)</option>
+<option value="NU" data-lengths="4, 7">Niue (+683)</option>
+<option value="NF" data-lengths="6">Norfolk Island (+672)</option>
+<option value="KP" data-lengths="8, 10">North Korea (+850)</option>
+<option value="MK" data-lengths="8">North Macedonia (+389)</option>
+<option value="MP" data-lengths="10">Northern Mariana Islands (+1)</option>
+<option value="NO" data-lengths="5, 8">Norway (+47)</option>
+<option value="OM" data-lengths="7, 8, 9">Oman (+968)</option>
+<option value="PK" data-lengths="8, 9, 10, 11, 12">Pakistan (+92)</option>
+<option value="PW" data-lengths="7">Palau (+680)</option>
+<option value="PS" data-lengths="8, 9, 10">Palestinian Territories (+970)</option>
+<option value="PA" data-lengths="7, 8, 10, 11">Panama (+507)</option>
+<option value="PG" data-lengths="7, 8">Papua New Guinea (+675)</option>
+<option value="PY" data-lengths="6, 7, 8, 9, 10, 11">Paraguay (+595)</option>
+<option value="PE" data-lengths="8, 9">Peru (+51)</option>
+<option value="PH" data-lengths="6, 8, 9, 10, 11, 12, 13">Philippines (+63)</option>
+<option value="PL" data-lengths="6, 7, 8, 9, 10">Poland (+48)</option>
+<option value="PT" data-lengths="9">Portugal (+351)</option>
+<option value="PR" data-lengths="10">Puerto Rico (+1)</option>
+<option value="QA" data-lengths="7, 8, 9, 11">Qatar (+974)</option>
+<option value="RE" data-lengths="9">Réunion (+262)</option>
+<option value="RO" data-lengths="6, 9">Romania (+40)</option>
+<option value="RU" data-lengths="10, 14">Russia (+7)</option>
+<option value="RW" data-lengths="8, 9">Rwanda (+250)</option>
+<option value="WS" data-lengths="5, 6, 7, 10">Samoa (+685)</option>
+<option value="SM" data-lengths="8, 10">San Marino (+378)</option>
+<option value="ST" data-lengths="7">São Tomé &amp; Príncipe (+239)</option>
+<option value="SA" data-lengths="9, 10">Saudi Arabia (+966)</option>
+<option value="SN" data-lengths="9">Senegal (+221)</option>
+<option value="RS" data-lengths="6, 7, 8, 9, 10, 11, 12">Serbia (+381)</option>
+<option value="SC" data-lengths="7">Seychelles (+248)</option>
+<option value="SL" data-lengths="8">Sierra Leone (+232)</option>
+<option value="SG" data-lengths="8, 10, 11">Singapore (+65)</option>
+<option value="SX" data-lengths="10">Sint Maarten (+1)</option>
+<option value="SK" data-lengths="6, 7, 9">Slovakia (+421)</option>
+<option value="SI" data-lengths="5, 6, 7, 8">Slovenia (+386)</option>
+<option value="SB" data-lengths="5, 7">Solomon Islands (+677)</option>
+<option value="SO" data-lengths="6, 7, 8, 9">Somalia (+252)</option>
+<option value="ZA" data-lengths="5, 6, 7, 8, 9, 10">South Africa (+27)</option>
+<option value="KR" data-lengths="5, 6, 8, 9, 10, 11, 12, 13, 14">South Korea (+82)</option>
+<option value="SS" data-lengths="9">South Sudan (+211)</option>
+<option value="ES" data-lengths="9">Spain (+34)</option>
+<option value="LK" data-lengths="9">Sri Lanka (+94)</option>
+<option value="BL" data-lengths="9">St. Barthélemy (+590)</option>
+<option value="SH" data-lengths="4, 5">St. Helena (+290)</option>
+<option value="KN" data-lengths="10">St. Kitts &amp; Nevis (+1)</option>
+<option value="LC" data-lengths="10">St. Lucia (+1)</option>
+<option value="MF" data-lengths="9">St. Martin (+590)</option>
+<option value="PM" data-lengths="6, 9">St. Pierre &amp; Miquelon (+508)</option>
+<option value="VC" data-lengths="10">St. Vincent &amp; Grenadines (+1)</option>
+<option value="SD" data-lengths="9">Sudan (+249)</option>
+<option value="SR" data-lengths="6, 7">Suriname (+597)</option>
+<option value="SJ" data-lengths="5, 8">Svalbard &amp; Jan Mayen (+47)</option>
+<option value="SE" data-lengths="6, 7, 8, 9, 10, 12">Sweden (+46)</option>
+<option value="CH" data-lengths="9, 12">Switzerland (+41)</option>
+<option value="SY" data-lengths="8, 9">Syria (+963)</option>
+<option value="TW" data-lengths="7, 8, 9, 10, 11">Taiwan (+886)</option>
+<option value="TJ" data-lengths="9">Tajikistan (+992)</option>
+<option value="TZ" data-lengths="9">Tanzania (+255)</option>
+<option value="TH" data-lengths="8, 9, 10, 13">Thailand (+66)</option>
+<option value="TL" data-lengths="7, 8">Timor-Leste (+670)</option>
+<option value="TG" data-lengths="8">Togo (+228)</option>
+<option value="TK" data-lengths="4, 5, 6, 7">Tokelau (+690)</option>
+<option value="TO" data-lengths="5, 7">Tonga (+676)</option>
+<option value="TT" data-lengths="10">Trinidad &amp; Tobago (+1)</option>
+<option value="TA" data-lengths="4">Tristan da Cunha (+290)</option>
+<option value="TN" data-lengths="8">Tunisia (+216)</option>
+<option value="TR" data-lengths="7, 10, 12, 13">Türkiye (+90)</option>
+<option value="TM" data-lengths="8">Turkmenistan (+993)</option>
+<option value="TC" data-lengths="10">Turks &amp; Caicos Islands (+1)</option>
+<option value="TV" data-lengths="5, 6, 7">Tuvalu (+688)</option>
+<option value="VI" data-lengths="10">U.S. Virgin Islands (+1)</option>
+<option value="UG" data-lengths="9">Uganda (+256)</option>
+<option value="UA" data-lengths="9, 10">Ukraine (+380)</option>
+<option value="AE" data-lengths="5, 6, 7, 8, 9, 10, 11, 12">United Arab Emirates (+971)</option>
+<option value="GB" data-lengths="7, 9, 10">United Kingdom (+44)</option>
+<option value="US" data-lengths="10">United States (+1)</option>
+<option value="UY" data-lengths="4, 5, 6, 7, 8, 9, 10, 11, 12, 13">Uruguay (+598)</option>
+<option value="UZ" data-lengths="9">Uzbekistan (+998)</option>
+<option value="VU" data-lengths="5, 7">Vanuatu (+678)</option>
+<option value="VA" data-lengths="6, 7, 8, 9, 10, 11, 12">Vatican City (+39)</option>
+<option value="VE" data-lengths="10">Venezuela (+58)</option>
+<option value="VN" data-lengths="7, 8, 9, 10">Vietnam (+84)</option>
+<option value="WF" data-lengths="6, 9">Wallis &amp; Futuna (+681)</option>
+<option value="EH" data-lengths="9">Western Sahara (+212)</option>
+<option value="YE" data-lengths="7, 8, 9">Yemen (+967)</option>
+<option value="ZM" data-lengths="9">Zambia (+260)</option>
+<option value="ZW" data-lengths="5, 6, 7, 8, 9, 10">Zimbabwe (+263)</option></select><label for="viewerMobile">Phone number (optional)</label><input id="viewerMobile" name="mobile" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="32" placeholder="Phone number" aria-describedby="phoneHint"><p id="phoneHint" class="muted phone-hint">Enter the national number for the selected country, or a matching international number.</p></div><div class="viewer-privacy"><p><b>Viewer privacy notice:</b> Your submitted name, email, optional phone number and successful login time are stored in a private visitor log accessible only to the portfolio Admin. This information is for tracking portfolio access. Email format is checked; ownership is not verified. Viewer access remains read-only.</p><label class="notice-ack"><input name="noticeAccepted" type="checkbox" value="yes" required> <span>I understand and agree to this visitor log.</span></label></div><button class="btn primary" type="submit">Continue as Viewer</button></form>
 <p id="authError" class="auth-error" role="alert"></p><button id="backLogin" class="textbutton hidden" type="button">← Choose another role</button><p class="muted">Fictional CRM QA evidence. Admin access is protected by server-side authentication.</p></div></section><div id="workspaceShell" class="app-hidden">
 <a class="skip" href="#main">Skip to content</a>
 <aside class="side" id="sidebar">
@@ -24,6 +268,7 @@
 <button data-view="defects"><span>⚑</span> Bug reports <small>4</small></button>
 <button data-view="regression"><span>↻</span> Regression</button>
 <button data-view="integrity"><span>◎</span> Data integrity</button>
+<button data-view="viewer-visits" id="viewerVisitsNav" class="hidden"><span>◉</span> Viewer visits</button>
 </nav>
 <div class="nav-label">PROJECT LINKS</div>
 <a class="navlink" href="https://valkarei-crm.onrender.com/" rel="noreferrer">Open live CRM →</a>
@@ -54,8 +299,9 @@
 <section id="defects" class="view hidden"><div class="eyebrow">DEFECT MANAGEMENT</div><div class="pagehead"><div><h1>Bug reports</h1><p>Exact reproduction steps, expected and actual outcomes, priority and evidence. The original production QA findings are preserved.</p></div><div class="toolbar"><button data-add="bug" class="btn primary">+ Add bug report</button><button id="exportBugs" class="btn secondary">Export defects CSV ↓</button></div></div><div id="bugList" class="bug-grid"></div></section>
 <section id="regression" class="view hidden"><div class="eyebrow">RELEASE VERIFICATION</div><div class="pagehead"><div><h1>Regression results</h1><p>Automated testing on isolated PostgreSQL instances; live production data was not altered.</p></div></div><div class="cards three"><div class="card"><small>Backend</small><strong>76/76</strong><span class="badge pass">Pass</span></div><div class="card"><small>Initial browser suite</small><strong>18/20</strong><span class="badge fail">2 setup timeouts</span></div><div class="card"><small>Unchanged browser rerun</small><strong>20/20</strong><span class="badge pass">Pass</span></div></div><div class="panel"><div class="scroll"><table id="regTable"><thead><tr><th>Check</th><th>Initial result</th><th>Final result</th><th>Evidence / notes</th></tr></thead><tbody></tbody></table></div></div><div class="notice"><strong>VK-R01:</strong> Dashboard/list test setup timed out on the first run. Both passed on rerun; this is a reliability observation, not proof of broken feature bodies.</div></section>
 <section id="integrity" class="view hidden"><div class="eyebrow">PRODUCTION SAFETY</div><div class="pagehead"><div><h1>Data integrity</h1><p>QA-only records were created and removed with owner approval. Existing data stayed intact.</p></div></div><div class="cards three"><div class="card"><small>Original records</small><strong>70</strong></div><div class="card"><small>QA temporary additions</small><strong>4</strong></div><div class="card"><small>Records after cleanup</small><strong>70</strong><span class="badge pass">Restored</span></div></div><div class="panel"><div class="scroll"><table id="integrityTable"><thead><tr><th>Measure</th><th>Before</th><th>During QA</th><th>After cleanup</th></tr></thead><tbody></tbody></table></div></div><div class="panel"><h2>Scope and limitations</h2><ul class="list"><li>Hosted Viewer is read-only for CRM records. Editor is intentionally disabled in hosted mode.</li><li>Live destructive tests were restricted to isolated QA records and approved cleanup.</li><li>Additional designed tests are Not Run, not counted as passed or failed.</li><li>Advanced modules with no production fixtures were covered by previews or isolated regression where safe.</li><li>Screenshots were captured in the QA session but no separately exportable images are available; observations and repro steps are retained.</li><li>This workbench presents historical QA evidence, not live execution against the CRM.</li></ul></div></section>
+<section id="viewer-visits" class="view hidden" aria-labelledby="visitsHeading"><div class="eyebrow">ADMIN ONLY · PRIVATE VISITOR LOG</div><div class="pagehead"><div><h1 id="visitsHeading">Viewer visits</h1><p>Successful Viewer logins recorded after the visitor notice is accepted. Reloading a session does not create another entry.</p></div><button type="button" id="refreshVisits" class="btn secondary">Refresh</button></div><div class="panel"><div class="resultsbar"><strong id="visitsCount" aria-live="polite">Loading visits…</strong><small class="muted">Login time is shown in your local timezone.</small></div><p id="visitsError" class="form-error hidden" role="alert"></p><div class="scroll"><table id="visitsTable"><thead><tr><th>Full name</th><th>Email</th><th>Phone (optional)</th><th>Successful login</th></tr></thead><tbody></tbody></table></div><div class="pager"><button id="prevVisits" class="btn secondary" type="button" disabled>Previous</button><span id="visitsPage">Page 1</span><button id="nextVisits" class="btn secondary" type="button" disabled>Next</button></div></div></section>
 <footer>QA VALKARIE · Valkarei CRM QA portfolio · Fictional CRM data only. Admin edits are persisted in the separate QA workspace.</footer>
 </main></div>
 <dialog id="detailDialog"><div class="modal-header"><div><div class="eyebrow" id="detailId"></div><h2 id="detailTitle"></h2></div><button id="closeDialog" aria-label="Close details" class="close">×</button></div><div id="detailBody"></div></dialog>
-</div><div id="accessAlert" role="alert" class="access-alert hidden"></div><script src="app.js?v=password-eye-1" defer></script>
+</div><div id="accessAlert" role="alert" class="access-alert hidden"></div><script src="app.js?v=viewer-visits-1" defer></script>
 </body></html>

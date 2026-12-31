@@ -1,4 +1,4 @@
-import unittest, tempfile, os, secrets, io
+import unittest, tempfile, os, secrets, io, sqlite3, time, re, phonenumbers
 from pathlib import Path
 from qa_server import create_app, parse_sheet, case_from, ROOT
 from openpyxl import Workbook
@@ -14,7 +14,7 @@ class Tests(unittest.TestCase):
  def tearDown(self):self.temp.cleanup()
  def post(self,c,path,d):return c.post(path,json=d,headers=self.headers)
  def admin(self):self.assertEqual(self.post(self.a,"/api/login/admin",{"email":"qa-test@example.test","password":self.pw}).status_code,200)
- def viewer(self):self.assertEqual(self.post(self.v,"/api/login/viewer",{"name":"QA Viewer","email":"viewer@example.test","mobile":""}).status_code,200)
+ def viewer(self):self.assertEqual(self.post(self.v,"/api/login/viewer",{"name":"QA Viewer","email":"viewer@example.test","mobile":"","noticeAccepted":"yes"}).status_code,200)
  def data(self,c):return c.get("/api/workspace").json
  def upload(self,client,name,data,expected=201):r=client.post("/api/import",data={"file":(io.BytesIO(data),name)},headers=self.headers);self.assertEqual(r.status_code,expected,r.json);return r.json
  def test_01_unauthenticated(self):
@@ -23,7 +23,7 @@ class Tests(unittest.TestCase):
  def test_03_admin_login_cookie(self):
     r=self.post(self.a,"/api/login/admin",{"email":"qa-test@example.test","password":self.pw});self.assertEqual(r.status_code,200);self.assertIn("HttpOnly",r.headers["Set-Cookie"]);self.assertIn("SameSite=Strict",r.headers["Set-Cookie"]);self.assertEqual(self.a.get("/api/session").json["role"],"Admin")
  def test_04_viewer_invalid(self):
-    for p in [{"name":"","email":"v@example.test"},{"name":"QA","email":"invalid"},{"name":"QA","email":"v@example.test","mobile":"123"},{"name":"123","email":"v@example.test"}]:self.assertEqual(self.post(self.v,"/api/login/viewer",p).status_code,400)
+    for p in [{"name":"","email":"v@example.test"},{"name":"QA","email":"invalid"},{"name":"QA","email":"v@example.test","mobile":"123"},{"name":"123","email":"v@example.test"}]:self.assertEqual(self.post(self.v,"/api/login/viewer",{**p,"noticeAccepted":"yes"}).status_code,400)
  def test_05_viewer_optional_mobile(self):self.viewer();self.assertEqual(self.v.get("/api/session").json["role"],"Viewer")
  def test_06_viewer_all_write_routes(self):
     self.viewer()
@@ -70,4 +70,64 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"dedicated Neon database"):create_app()
     os.environ["QA_LOCAL_TEST"]="1";os.environ["APP_ORIGIN"]=ORIGIN
     os.environ.pop("DATABASE_URL",None);os.environ.pop("NEON_HOST",None)
+ def visit(self,client=None,**updates):
+    return self.post(client or self.v,"/api/login/viewer",{"name":"Ravi QA","email":"visitor@example.test","mobile":"","phoneRegion":"IN","noticeAccepted":"yes",**updates})
+ def test_23_viewer_details_unicode_and_email(self):
+    self.admin()
+    for name in ("राम कुमार","María-José O’Neil","王小明","J. R. Smith","محمد علي"):
+        self.assertEqual(self.visit(name=name,email="test+qa@example.test").status_code,200,name)
+    for name in ("", "123", "A1", "A😀", "A@@", ".A", "A--B", "A\nB"):
+        self.assertEqual(self.visit(name=name).status_code,400,name)
+    for email in ("x@y","bad@@example.test",".bad@example.test","bad..tag@example.test","x@-example.test","x@example..test","x@e x.test"):
+        self.assertEqual(self.visit(email=email).status_code,400,email)
+    self.assertEqual(self.a.get("/api/viewer-visits").json["total"],5)
+ def test_24_phone_regions_and_validation(self):
+    self.admin()
+    for region in ("IN","US","GB","BR","AE","JP","FR","AU","ZA"):
+        n=phonenumbers.example_number(region)
+        testphone=phonenumbers.format_number(n,phonenumbers.PhoneNumberFormat.NATIONAL)
+        self.assertEqual(self.visit(phoneRegion=region,mobile=testphone).status_code,200,region)
+    self.assertEqual(self.visit(phoneRegion="GB",mobile="+12025550123").status_code,400)
+    self.assertEqual(self.visit(phoneRegion="IN",mobile="12345").status_code,400)
+    self.assertEqual(self.visit(phoneRegion="IN",mobile="abcdefghij").status_code,400)
+    self.assertEqual(self.visit(phoneRegion="ZZ",mobile="").status_code,400)
+    self.assertEqual(self.visit(phoneRegion="AU",mobile="").status_code,200)
+    data=self.a.get("/api/viewer-visits").json
+    self.assertEqual(data["total"],10)
+    self.assertEqual(sum(v["phone"].startswith("+") for v in data["visits"]),9)
+ def test_25_visits_private_and_notice_required(self):
+    self.assertEqual(self.a.get("/api/viewer-visits").status_code,401)
+    self.assertEqual(self.visit(noticeAccepted="").status_code,400)
+    self.assertEqual(self.visit(noticeAccepted=None).status_code,400)
+    before=int(time.time()*1000)
+    self.assertEqual(self.visit(name="Visitor Example",email="visitor+private@example.test").status_code,200)
+    after=int(time.time()*1000)
+    self.assertEqual(self.v.get("/api/viewer-visits").status_code,403)
+    self.assertNotIn("email",self.v.get("/api/session").json)
+    self.assertNotIn("visits",self.data(self.v))
+    for _ in range(5):
+        self.assertEqual(self.v.get("/api/session").status_code,200)
+        self.assertEqual(self.v.get("/api/workspace").status_code,200)
+    self.admin(); r=self.a.get("/api/viewer-visits").json
+    self.assertEqual(r["total"],1);v=r["visits"][0]
+    self.assertEqual(v["name"],"Visitor Example");self.assertEqual(v["email"],"visitor+private@example.test");self.assertEqual(v["phone"],"");self.assertTrue(before<=v["createdAt"]<=after)
+    self.assertEqual(self.visit().status_code,200);self.assertEqual(self.a.get("/api/viewer-visits?limit=1&offset=1").json["total"],2)
+    self.assertEqual(len(self.a.get("/api/viewer-visits?limit=1&offset=1").json["visits"]),1)
+    self.assertEqual(self.a.get("/api/viewer-visits?limit=101").status_code,400)
+ def test_26_additive_migration_and_preservation(self):
+    self.admin(); self.assertEqual(self.post(self.a,"/api/cases",{**C,"status":"Fail"}).status_code,201)
+    original=self.data(self.a);acookie=self.a.get_cookie("qa_session").value
+    with sqlite3.connect(os.environ["QA_TEST_DB"]) as conn:conn.execute("DROP TABLE qa_viewer_visit")
+    app2=create_app();a2=app2.test_client();a2.set_cookie("qa_session",acookie)
+    self.assertEqual(self.data(a2),original);self.assertEqual(a2.get("/api/viewer-visits").json["total"],0)
+    v2=app2.test_client();self.assertEqual(self.visit(v2,name="Migration Visitor").status_code,200)
+    app3=create_app();a3=app3.test_client();a3.set_cookie("qa_session",acookie)
+    self.assertEqual(self.data(a3),original);self.assertEqual(a3.get("/api/viewer-visits").json["total"],1)
+ def test_27_country_selector_matches_metadata(self):
+    html=(ROOT/"index.html").read_text(encoding="utf-8")
+    regions=set(re.findall(r"<option value=\"([A-Z]{2})\" data-lengths=",html))
+    self.assertEqual(regions,phonenumbers.SUPPORTED_REGIONS)
+    self.assertRegex(html,r'<option value="IN" data-lengths="[^"]*" selected>India \(')
+    self.assertIn("Viewer privacy notice",html);self.assertIn('name="noticeAccepted" type="checkbox" value="yes" required',html)
+    self.assertEqual(html,(ROOT/"testforge-qa-toolkit.html").read_text(encoding="utf-8"))
 if __name__=="__main__":unittest.main(verbosity=2)
