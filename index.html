@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Valkarei CRM QA portfolio workbench: test cases, defect reports, regression evidence and data integrity.">
 <title>QA VALKARIE | Valkarei CRM QA Workbench</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=password-eye-1">
 </head>
 <body><section id="authGate" class="auth-gate"><div class="auth-card">
 <div class="auth-brand"><span class="brand-icon">QV</span><div>QA VALKARIE<small>QUALITY WORKBENCH</small></div></div>
 <div id="chooseRole"><h1>Welcome to QA VALKARIE</h1><p>Choose how you want to access the CRM QA workspace.</p>
 <div class="role-grid"><button type="button" class="role-card" data-login="Admin"><b>Admin →</b><small>Manage test cases, defects and imports.</small></button><button type="button" class="role-card" data-login="Viewer"><b>Viewer →</b><small>Browse the portfolio in read-only mode.</small></button></div></div>
-<form id="adminLogin" class="auth-form hidden"><h1>Admin sign in</h1><label>Admin email<input name="email" autocomplete="username" maxlength="150" required placeholder="Admin email"></label><label>Password<div class="password-row"><input name="password" type="password" autocomplete="current-password" required maxlength="256"><button type="button" id="togglePassword" class="btn secondary">Show</button></div></label><button class="btn primary" type="submit">Sign in as Admin</button></form>
+<form id="adminLogin" class="auth-form hidden"><h1>Admin sign in</h1><label>Admin email<input name="email" autocomplete="username" maxlength="150" required placeholder="Admin email"></label><div class="password-field"><label for="adminPassword">Password</label><div class="password-row"><input id="adminPassword" name="password" type="password" autocomplete="current-password" required maxlength="256"><button type="button" id="togglePassword" class="password-toggle" aria-label="Show password" aria-controls="adminPassword"><svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button></div></div><button class="btn primary" type="submit">Sign in as Admin</button></form>
 <form id="viewerLogin" class="auth-form hidden"><h1>Viewer access</h1><label>Full name<input name="name" autocomplete="name" required maxlength="80"></label><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Mobile number (optional)<input name="mobile" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit Indian mobile"></label><p class="muted">Email format is validated, not identity verified. Email and mobile are not retained.</p><button class="btn primary" type="submit">Continue as Viewer</button></form>
 <p id="authError" class="auth-error" role="alert"></p><button id="backLogin" class="textbutton hidden" type="button">← Choose another role</button><p class="muted">Fictional CRM QA evidence. Admin access is protected by server-side authentication.</p></div></section><div id="workspaceShell" class="app-hidden">
 <a class="skip" href="#main">Skip to content</a>
@@ -57,5 +57,5 @@
 <footer>QA VALKARIE · Valkarei CRM QA portfolio · Fictional CRM data only. Admin edits are persisted in the separate QA workspace.</footer>
 </main></div>
 <dialog id="detailDialog"><div class="modal-header"><div><div class="eyebrow" id="detailId"></div><h2 id="detailTitle"></h2></div><button id="closeDialog" aria-label="Close details" class="close">×</button></div><div id="detailBody"></div></dialog>
-</div><div id="accessAlert" role="alert" class="access-alert hidden"></div><script src="app.js" defer></script>
+</div><div id="accessAlert" role="alert" class="access-alert hidden"></div><script src="app.js?v=password-eye-1" defer></script>
 </body></html>

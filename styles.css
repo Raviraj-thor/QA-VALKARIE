@@ -40,3 +40,6 @@ nav button.active{background:linear-gradient(145deg,#FFFAF4,#EADAC9);color:#3217
 .card{border-top-color:#4D226E}
 .modal-header{background:linear-gradient(100deg,#F0E7F7,#FFFAF4)}
 .side button:focus-visible,.side a:focus-visible{outline-color:#F4EEE6}
+
+/* Password visibility: one input stays in place so browser autofill and its value are preserved. */
+.password-field{display:grid;gap:6px}.password-row{position:relative;display:block}.auth-form .password-row input{padding-right:54px;min-height:46px}.password-toggle{position:absolute;right:2px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:40px;padding:0;border:0;border-radius:7px;color:#4d226e;background:transparent;cursor:pointer}.password-toggle:hover{background:#ede1f1}.password-toggle:focus-visible{outline:2px solid #4d226e;outline-offset:-3px}.password-toggle .eye-icon{width:21px;height:21px}.password-toggle .eye-slash{display:none}.password-toggle.revealed .eye-slash{display:block}.password-row input::-ms-reveal{display:none}
